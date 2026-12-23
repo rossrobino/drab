@@ -1,5 +1,30 @@
 # drab
 
+## 8.0.1
+
+### Patch Changes
+
+- 9909849: Fix bugs in elements.
+
+  - `Editor`: inserting `wrap` content no longer adds `undefined` if the element is rendered on the client, and keyboard shortcuts no longer also run the browser's own.
+  - `Tabs`: keys pressed within a panel, such as in an `input`, no longer change the tab, and browser shortcuts such as `Alt+ArrowLeft` are not prevented.
+  - `WakeLock`: the lock is released if the element is removed while it is being requested, and requesting twice no longer leaves an extra lock.
+  - `Announcer`: fix an invalid `clip-path`.
+  - Remove the `drab/dialog` and `drab/breakpoint` exports, their files no longer exist.
+
+- 9909849: Fix elements that are moved, or removed and added back to the page.
+
+  - `Trigger.listener` listeners are removed with the element when used with `Lifecycle`. Before, they were added again each time, so a moved `Editor` inserted twice, `TableSort` sorted twice, `Share` copied twice, and `Fullscreen` and `WakeLock` toggled twice. Add listeners in `mount`, those added in a constructor are not added back.
+  - `safeListener` works after the element is added back. Before, a moved `ContextMenu` did not close with a click or `Escape`, and `WakeLock` did not restore an `auto-lock`.
+  - `mount` is not called if the element is removed before it runs, and is called once if the element is moved before it runs.
+  - `Intersect` and `Prefetch` disconnect their observers when removed.
+
+- 8b02d7b: Fix `Tabs` treating `aria-selected="false"` as selected. Only a tab with `aria-selected="true"` is selected initially, otherwise the first tab is.
+
+  Moving the element in the document now keeps the current tab, and the arrow keys no longer skip tabs afterwards.
+
+- 6de8b17: Fix `Tabs` keyboard navigation after selecting a tab with a click. The arrow, `Home`, and `End` keys now move from the clicked tab instead of the last tab selected with the keyboard.
+
 ## 8.0.0
 
 ### Major Changes
