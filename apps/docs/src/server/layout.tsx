@@ -18,8 +18,10 @@ export const Layout = (props: {
 				<meta charset="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 				<link rel="icon" type="image/svg+xml" href="/circle.svg" />
-				<link rel="stylesheet" href="/client/tailwind.css" />
-				<script type="module" src="/client/main.ts"></script>
+				{/* prevents a flash of unstyled content, the build links the styles in `script.tags` */}
+				{import.meta.env.DEV && (
+					<link rel="stylesheet" href="/client/tailwind.css" />
+				)}
 				{head}
 				{Render.raw({ markup: script.tags })}
 			</head>

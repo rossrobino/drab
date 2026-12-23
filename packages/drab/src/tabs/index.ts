@@ -118,13 +118,18 @@ export class Tabs extends Lifecycle(Trigger()) {
 			tab.role = "tab";
 			tab.id = `tab-${panel.id}`;
 			tab.setAttribute("aria-controls", panel.id);
-			if (tab.ariaSelected) this.#selected = { tab, index };
+
+			const current = { tab, index };
+			if (tab.ariaSelected) this.#selected = { ...current };
 
 			panel.role = "tabpanel";
 			panel.setAttribute("aria-labelledby", tab.id);
 
 			tab.addEventListener(this.event, (e) => {
 				e.preventDefault();
+
+				// keep in sync for keyboard navigation
+				this.#selected = { ...current };
 
 				for (const [t, p] of this.#map) {
 					if (t === tab) {
