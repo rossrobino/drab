@@ -137,5 +137,8 @@
 		"check": "tsc",
 		"dev": "tsc --watch -p tsconfig.build.json",
 		"build": "tsc -p tsconfig.build.json"
+	},
+	"devDependencies": {
+		"typescript": "^6.0.3"
 	}
 }
