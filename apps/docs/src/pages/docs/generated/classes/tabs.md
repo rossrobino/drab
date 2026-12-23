@@ -256,7 +256,7 @@ Listener to attach to all of the `trigger` elements.
 
 > **mount**(): `void`
 
-Defined in: [tabs/index.ts:96](https://github.com/rossrobino/drab/blob/main/packages/drab/src/tabs/index.ts#L96)
+Defined in: [tabs/index.ts:132](https://github.com/rossrobino/drab/blob/main/packages/drab/src/tabs/index.ts#L132)
 
 Passed into `queueMicrotask` in `connectedCallback`.
 It is overridden in each component that needs to run `connectedCallback`.

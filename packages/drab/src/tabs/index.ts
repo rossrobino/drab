@@ -93,6 +93,42 @@ export class Tabs extends Lifecycle(Trigger()) {
 		return map;
 	}
 
+	/** Handles keyboard navigation. */
+	#keydown = (e: KeyboardEvent) => {
+		const i = this.#keys.indexOf(e.key);
+		if (i === -1) return;
+
+		const previousIndex = this.#selected.index;
+		const vertical = this.#orientation === "vertical";
+
+		if (
+			((!vertical && i === 0) || (vertical && i === 1)) &&
+			this.#tabs[this.#selected.index + 1]
+		) {
+			// next
+			this.#selected.tab = this.#tabs[++this.#selected.index];
+		} else if (
+			((!vertical && i === 2) || (vertical && i === 3)) &&
+			this.#tabs[this.#selected.index - 1]
+		) {
+			// previous
+			this.#selected.tab = this.#tabs[--this.#selected.index];
+		} else if (i === 4) {
+			// home
+			this.#selected = { tab: this.#tabs[0], index: 0 };
+		} else if (i === 5) {
+			// end
+			const index = this.#tabs.length - 1;
+			this.#selected = { tab: this.#tabs[index], index };
+		}
+
+		if (this.#selected.index === previousIndex) return;
+
+		e.preventDefault();
+		this.#selected.tab?.click();
+		this.#selected.tab?.focus();
+	};
+
 	override mount() {
 		// create tablist
 		const [first, ...rest] = this.#tabs;
@@ -120,7 +156,7 @@ export class Tabs extends Lifecycle(Trigger()) {
 			tab.setAttribute("aria-controls", panel.id);
 
 			const current = { tab, index };
-			if (tab.ariaSelected) this.#selected = { ...current };
+			if (tab.ariaSelected === "true") this.#selected = { ...current };
 
 			panel.role = "tabpanel";
 			panel.setAttribute("aria-labelledby", tab.id);
@@ -155,40 +191,7 @@ export class Tabs extends Lifecycle(Trigger()) {
 		// select the current tab
 		this.#selected.tab?.click();
 
-		// handle keyboard navigation
-		this.addEventListener("keydown", (e) => {
-			const i = this.#keys.indexOf(e.key);
-			if (i === -1) return;
-
-			const previousIndex = this.#selected.index;
-			const vertical = this.#orientation === "vertical";
-
-			if (
-				((!vertical && i === 0) || (vertical && i === 1)) &&
-				this.#tabs[this.#selected.index + 1]
-			) {
-				// next
-				this.#selected.tab = this.#tabs[++this.#selected.index];
-			} else if (
-				((!vertical && i === 2) || (vertical && i === 3)) &&
-				this.#tabs[this.#selected.index - 1]
-			) {
-				// previous
-				this.#selected.tab = this.#tabs[--this.#selected.index];
-			} else if (i === 4) {
-				// home
-				this.#selected = { tab: this.#tabs[0], index: 0 };
-			} else if (i === 5) {
-				// end
-				const index = this.#tabs.length - 1;
-				this.#selected = { tab: this.#tabs[index], index };
-			}
-
-			if (this.#selected.index === previousIndex) return;
-
-			e.preventDefault();
-			this.#selected.tab?.click();
-			this.#selected.tab?.focus();
-		});
+		// same reference each time, so it is only added once if the element is moved
+		this.addEventListener("keydown", this.#keydown);
 	}
 }
