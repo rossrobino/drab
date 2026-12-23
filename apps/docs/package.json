@@ -4,10 +4,10 @@
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
-		"dev": "NODE_DISABLE_COMPILE_CACHE=1 vite --host",
+		"dev": "vite --host",
 		"check": "tsc",
-		"build": "NODE_DISABLE_COMPILE_CACHE=1 vite build",
-		"preview": "NODE_DISABLE_COMPILE_CACHE=1 vite preview"
+		"build": "vite build",
+		"preview": "vite preview"
 	},
 	"devDependencies": {
 		"@domcojs/vercel": "^3.2.2",
@@ -23,7 +23,7 @@
 	},
 	"dependencies": {
 		"drab": "*",
-		"ovr": "^7.1.0",
+		"ovr": "^7.1.1",
 		"uico": "^0.12.0"
 	}
 }
