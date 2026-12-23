@@ -2,7 +2,8 @@ Defined in: [editor/index.ts:9](https://github.com/rossrobino/drab/blob/main/pac
 
 ## Extends
 
-- `TriggerAttributes`.`ContentAttributes`
+- `TriggerAttributes`
+- `ContentAttributes`
 
 ## Properties
 

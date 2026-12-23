@@ -37,7 +37,7 @@ const app = new App({ trailingSlash: "always" });
 const notFound: Middleware = async (c, next) => {
 	await next();
 
-	if (c.res.body === undefined) {
+	if (c.res.body === undefined && (c.res.status ?? 404) === 404) {
 		c.res.status = 404;
 
 		return (
@@ -73,11 +73,13 @@ const content: Middleware = (c) => {
 			head={
 				<>
 					<title>{result.frontmatter.title}</title>
-					<meta name="description" content={result.frontmatter.description} />
+					{result.frontmatter.description && (
+						<meta name="description" content={result.frontmatter.description} />
+					)}
 				</>
 			}
 		>
-			{Render.html(result.html)}
+			{Render.raw({ markup: result.html })}
 		</Layout>
 	);
 };
@@ -86,7 +88,7 @@ const elements: Middleware = (c) => {
 	const example = examples[`/pages/docs${c.url.pathname}index.html`];
 	const { name } = c.params;
 
-	if (example && name) {
+	if (example && typeof name === "string") {
 		return (
 			<Layout
 				examples={exampleSubPaths}
@@ -110,11 +112,11 @@ const elements: Middleware = (c) => {
 
 app.use(
 	notFound,
-	Route.get("/", content),
-	Route.get("/:slug/", content),
-	Route.get("/elements/:name/", elements),
-	Route.get("/styles/:name/", elements),
-	Route.get("/docs/:name/", (c) => {
+	Route.get("/").use(content),
+	Route.get("/:slug/").use(content),
+	Route.get("/elements/:name/").use(elements),
+	Route.get("/styles/:name/").use(elements),
+	Route.get("/docs/:name/").use((c) => {
 		// redirect from old docs
 		if (c.params.name === "details" || c.params.name === "popover") {
 			c.url.pathname = `/styles/${c.params.name}/`;
@@ -126,8 +128,10 @@ app.use(
 
 		c.redirect(c.url, 308);
 	}),
-	Route.get("/styles/details/", (c) => c.redirect("/styles/accordion/", 301)),
-	Route.get("/elements/dialog/", (c) => c.redirect("/styles/dialog/", 301)),
+	Route.get("/styles/details/").use((c) =>
+		c.redirect("/styles/accordion/", 301),
+	),
+	Route.get("/elements/dialog/").use((c) => c.redirect("/styles/dialog/", 301)),
 );
 
 export default {

@@ -27,8 +27,9 @@ type Prefixed<
 	GlobalAttributes,
 	ElementAttributes extends Record<string, any>,
 > = {
-	[K in keyof ElementAttributes as `${Prefix}-${Extract<K, string>}`]: ElementAttributes[K] &
-		GlobalAttributes;
+	[
+		K in keyof ElementAttributes as `${Prefix}-${Extract<K, string>}`
+	]: ElementAttributes[K] & GlobalAttributes;
 };
 
 export type Elements<

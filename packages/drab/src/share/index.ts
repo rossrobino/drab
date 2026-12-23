@@ -54,30 +54,24 @@ export class Share extends Lifecycle(Trigger(Content(Announce()))) {
 		super();
 	}
 
-	// helper since ShareData expects undefined instead of null
-	#attrOrUndefined(name: string) {
-		return this.getAttribute(name) ?? undefined;
-	}
+	/** Only contains the attributes that are set. */
+	get #data() {
+		const data: ShareData = {};
 
-	get #title() {
-		return this.#attrOrUndefined("share-title");
-	}
+		const title = this.getAttribute("share-title");
+		const text = this.getAttribute("text");
+		const url = this.getAttribute("url");
 
-	get #text() {
-		return this.#attrOrUndefined("text");
-	}
+		if (title !== null) data.title = title;
+		if (text !== null) data.text = text;
+		if (url !== null) data.url = url;
 
-	get #url() {
-		return this.#attrOrUndefined("url");
+		return data;
 	}
 
 	override mount() {
 		this.listener(() => {
-			const data: ShareData = {
-				title: this.#title,
-				text: this.#text,
-				url: this.#url,
-			};
+			const data = this.#data;
 
 			if (data.url && navigator.canShare && navigator.canShare(data)) {
 				return navigator.share(data).catch((e) => {

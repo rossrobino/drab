@@ -1,16 +1,18 @@
 import { codeControls } from "./code-controls";
+import { uniqueHeadings } from "./unique-headings";
 import { type Options, Processor } from "@robino/md";
+import { highlighter } from "@robino/md/highlight";
+import langAstro from "@shikijs/langs/astro";
+import langBash from "@shikijs/langs/bash";
+import langHtml from "@shikijs/langs/html";
+import langSvelte from "@shikijs/langs/svelte";
+import langTs from "@shikijs/langs/ts";
+import langTsx from "@shikijs/langs/tsx";
+import langVue from "@shikijs/langs/vue";
 import { Schema } from "ovr";
-import langAstro from "shiki/langs/astro.mjs";
-import langBash from "shiki/langs/bash.mjs";
-import langHtml from "shiki/langs/html.mjs";
-import langSvelte from "shiki/langs/svelte.mjs";
-import langTs from "shiki/langs/ts.mjs";
-import langTsx from "shiki/langs/tsx.mjs";
-import langVue from "shiki/langs/vue.mjs";
 
 export const options: Options = {
-	highlighter: {
+	highlighter: highlighter({
 		langs: [
 			langHtml,
 			langTs,
@@ -20,11 +22,12 @@ export const options: Options = {
 			langVue,
 			langAstro,
 		],
-	},
+	}),
 	plugins: [codeControls],
 };
 
 export const processor = new Processor(options);
+processor.use(uniqueHeadings);
 
 export const FrontmatterSchema = Schema.object({
 	title: Schema.string().optional(),

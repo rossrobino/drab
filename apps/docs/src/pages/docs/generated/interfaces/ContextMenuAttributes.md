@@ -2,7 +2,8 @@ Defined in: [contextmenu/index.ts:9](https://github.com/rossrobino/drab/blob/mai
 
 ## Extends
 
-- `TriggerAttributes`.`ContentAttributes`
+- `TriggerAttributes`
+- `ContentAttributes`
 
 ## Properties
 

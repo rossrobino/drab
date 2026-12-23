@@ -45,7 +45,9 @@ export class Tabs extends Lifecycle(Trigger()) {
 	];
 
 	/** Currently selected tab. */
-	#selected: { tab?: HTMLAnchorElement; index: number } = { index: 0 };
+	#selected: { tab?: HTMLAnchorElement | undefined; index: number } = {
+		index: 0,
+	};
 
 	constructor() {
 		super();

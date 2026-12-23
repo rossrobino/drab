@@ -2,9 +2,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const doc = async () => {
-	const files = await fs.readdir("apps/docs/src/pages/docs/generated/classes", {
-		withFileTypes: true,
-	});
+	const files = await fs.readdir(
+		path.join(
+			import.meta.dirname,
+			"../apps/docs/src/pages/docs/generated/classes",
+		),
+		{ withFileTypes: true },
+	);
 
 	for (const file of files) {
 		const filePath = path.join(file.parentPath, file.name);

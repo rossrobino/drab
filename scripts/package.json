@@ -1,0 +1,14 @@
+{
+	"name": "drab-scripts",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"doc": "typedoc --options ../typedoc.config.js && node doc.js"
+	},
+	"devDependencies": {
+		"typedoc": "^0.28.20",
+		"typedoc-plugin-markdown": "^4.14.1",
+		"typescript": "^6.0.3"
+	}
+}

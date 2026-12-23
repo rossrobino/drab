@@ -42,12 +42,12 @@ export const Docs = async (props: { name: string; demo: string }) => {
 				aria-label="Element demo"
 				class="flex justify-center overflow-x-auto rounded-md border border-dashed p-8"
 			>
-				<div class="w-full">{Render.html(demo)}</div>
+				<div class="w-full">{Render.raw({ markup: demo })}</div>
 			</div>
 			<div>
-				{Render.html(install)}
-				{Render.html(demoHtml)}
-				{Render.html(docs)}
+				{Render.raw({ markup: install })}
+				{Render.raw({ markup: demoHtml })}
+				{Render.raw({ markup: docs })}
 			</div>
 		</>
 	);

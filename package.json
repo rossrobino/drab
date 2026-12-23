@@ -7,15 +7,15 @@
 	"packageManager": "npm@11.12.0",
 	"workspaces": [
 		"apps/*",
-		"packages/*"
+		"packages/*",
+		"scripts"
 	],
 	"author": {
 		"name": "Ross Robino",
 		"url": "https://robino.dev"
 	},
 	"scripts": {
-		"doc:edit": "node scripts/doc",
-		"doc": "typedoc --options typedoc.config.js && npm run doc:edit",
+		"doc": "npm run doc -w scripts",
 		"dev": "turbo dev",
 		"check": "turbo check",
 		"build": "npm run doc && turbo build",
@@ -25,14 +25,12 @@
 		"release": "npm run build && changeset publish"
 	},
 	"devDependencies": {
-		"@changesets/cli": "^2.30.0",
-		"@robino/prettier": "^2.0.3",
-		"@robino/tsconfig": "^2.0.0",
-		"prettier": "^3.8.1",
-		"prettier-plugin-tailwindcss": "^0.7.2",
-		"turbo": "^2.8.20",
-		"typedoc": "^0.28.18",
-		"typedoc-plugin-markdown": "^4.11.0",
-		"typescript": "^6.0.2"
+		"@changesets/cli": "^3.2.0",
+		"@robino/prettier": "^2.0.4",
+		"@robino/tsconfig": "^3.0.0",
+		"prettier": "^3.10.3",
+		"prettier-plugin-tailwindcss": "^0.8.1",
+		"turbo": "^2.11.17",
+		"typescript": "^7.1.2"
 	}
 }

@@ -2,7 +2,8 @@ Defined in: [tablesort/index.ts:10](https://github.com/rossrobino/drab/blob/main
 
 ## Extends
 
-- `TriggerAttributes`.`ContentAttributes`
+- `TriggerAttributes`
+- `ContentAttributes`
 
 ## Properties
 

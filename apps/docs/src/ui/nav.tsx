@@ -172,7 +172,9 @@ const NavHeading = (props: JSX.IntrinsicElements["h2"]) => {
 		</h2>
 	);
 };
-const NavLink = (props: JSX.IntrinsicElements["a"] & { pathname: string }) => {
+const NavLink = (
+	props: JSX.IntrinsicElements["a"] & { href: string; pathname: string },
+) => {
 	const { class: className, children, pathname, href, ...rest } = props;
 	const current = pathname === href;
 

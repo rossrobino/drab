@@ -2,7 +2,8 @@ Defined in: [fullscreen/index.ts:9](https://github.com/rossrobino/drab/blob/main
 
 ## Extends
 
-- `TriggerAttributes`.`ContentAttributes`
+- `TriggerAttributes`
+- `ContentAttributes`
 
 ## Properties
 

@@ -1,8 +1,7 @@
-import type { PluginSimple } from "markdown-it";
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { Render } from "ovr";
 
-export const codeControls: PluginSimple = (md: MarkdownIt) => {
+export const codeControls = (md: MarkdownIt) => {
 	const defaultFence =
 		md.renderer.rules.fence ?? md.renderer.renderToken.bind(md.renderer);
 
@@ -14,7 +13,7 @@ export const codeControls: PluginSimple = (md: MarkdownIt) => {
 
 		const code = defaultFence(tokens, i, opts, env, self);
 		const lang = token.info?.trim().split(/\s+/)[0] ?? "";
-		const escaped = Render.escape(token.content, true);
+		const escaped = Render.escape({ attr: token.content });
 
 		return /* html */ `
 <div class="bg-base-800 rounded-none sm:rounded-md my-6 -mx-6 sm:mx-0 shadow-sm">

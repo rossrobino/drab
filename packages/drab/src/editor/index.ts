@@ -269,7 +269,7 @@ export class Editor extends Lifecycle(Trigger(Content())) {
 	#correctFollowing(decrement = false) {
 		let { lines, lineNumber } = this.#lineMeta();
 
-		for (; ++lineNumber < lines.length; ) {
+		for (; ++lineNumber < lines.length;) {
 			let line = lines[lineNumber];
 
 			if (line) {

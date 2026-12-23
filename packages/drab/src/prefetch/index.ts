@@ -103,14 +103,14 @@ export class Prefetch extends Lifecycle(Trigger()) {
 				HTMLScriptElement.supports &&
 				HTMLScriptElement.supports("speculationrules")
 			) {
-				const rules: SpeculationRules = {
-					// Currently, adding `prefetch` is required to fallback if `prerender` fails.
-					// Possibly will be automatic in the future, in which case it can be removed.
-					// https://github.com/WICG/nav-speculation/issues/162#issuecomment-1977818473
-					prefetch: [{ source: "list", urls: [url] }],
-				};
+				const list: ListRule[] = [{ source: "list", urls: [url] }];
 
-				if (prerender) rules.prerender = rules.prefetch;
+				// Currently, adding `prefetch` is required to fallback if `prerender` fails.
+				// Possibly will be automatic in the future, in which case it can be removed.
+				// https://github.com/WICG/nav-speculation/issues/162#issuecomment-1977818473
+				const rules: SpeculationRules = { prefetch: list };
+
+				if (prerender) rules.prerender = list;
 
 				const script = document.createElement("script");
 				script.type = "speculationrules";

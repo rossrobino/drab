@@ -108,9 +108,7 @@ export class TableSort extends Lifecycle(Trigger(Content(Announce()))) {
 			const compare = (aVal: string, bVal: string) => {
 				// default to `string` sorting
 				const dataType = (th.dataset.type ?? "string") as
-					| "string"
-					| "boolean"
-					| "number";
+					"string" | "boolean" | "number";
 
 				if (dataType === "string") {
 					const collator = new Intl.Collator();

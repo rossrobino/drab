@@ -21,7 +21,7 @@ export const Layout = (props: {
 				<link rel="stylesheet" href="/client/tailwind.css" />
 				<script type="module" src="/client/main.ts"></script>
 				{head}
-				{Render.html(script.tags)}
+				{Render.raw({ markup: script.tags })}
 			</head>
 			<body class="font-old-style">
 				<drab-prefetch class="contents" prerender trigger="a[href^='/']">
