@@ -38,9 +38,10 @@ Defined in: [tablesort/index.ts:32](https://github.com/rossrobino/drab/blob/main
 
 > **controller**: `AbortController`
 
-Defined in: [base/index.ts:20](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L20)
+Defined in: [base/index.ts:23](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L23)
 
-To clean up event listeners added to `document` when the element is removed.
+To clean up event listeners when the element is removed. Replaced with a
+new controller if the element is added to the page again.
 
 #### Inherited from
 
@@ -54,7 +55,7 @@ To clean up event listeners added to `document` when the element is removed.
 
 > `static` **announcer**: [`Announcer`](/elements/announcer/)
 
-Defined in: [base/index.ts:281](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L281)
+Defined in: [base/index.ts:308](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L308)
 
 A single `Announcer` element to share between all drab elements to announce
 interactive changes.
@@ -73,7 +74,7 @@ interactive changes.
 
 > **get** **event**(): keyof `HTMLElementEventMap`
 
-Defined in: [base/index.ts:123](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L123)
+Defined in: [base/index.ts:136](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L136)
 
 Event for the `trigger` to execute.
 
@@ -94,7 +95,7 @@ keyof `HTMLElementEventMap`
 
 > **set** **event**(`value`): `void`
 
-Defined in: [base/index.ts:129](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L129)
+Defined in: [base/index.ts:142](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L142)
 
 ##### Parameters
 
@@ -118,7 +119,7 @@ keyof `HTMLElementEventMap`
 
 > **announce**(`message`): `void`
 
-Defined in: [base/index.ts:290](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L290)
+Defined in: [base/index.ts:317](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L317)
 
 #### Parameters
 
@@ -144,7 +145,7 @@ message to announce to screen readers
 
 > **connectedCallback**(): `void`
 
-Defined in: [base/index.ts:78](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L78)
+Defined in: [base/index.ts:81](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L81)
 
 Called when custom element is added to the page.
 
@@ -166,7 +167,7 @@ Called when custom element is added to the page.
 
 > **content**\<`T`\>(`instance`): `T`
 
-Defined in: [base/index.ts:218](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L218)
+Defined in: [base/index.ts:245](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L245)
 
 ##### Type Parameters
 
@@ -205,7 +206,7 @@ this.querySelector("[data-content]");
 
 > **content**(): `HTMLElement`
 
-Defined in: [base/index.ts:219](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L219)
+Defined in: [base/index.ts:246](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L246)
 
 ##### Returns
 
@@ -231,7 +232,7 @@ this.querySelector("[data-content]");
 
 > **destroy**(): `void`
 
-Defined in: [base/index.ts:85](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L85)
+Defined in: [base/index.ts:98](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L98)
 
 Passed into `disconnectedCallback`, since `Base` needs to run `disconnectedCallback` as well. It is overridden in each element that needs to run `disconnectedCallback`.
 
@@ -251,7 +252,7 @@ Passed into `disconnectedCallback`, since `Base` needs to run `disconnectedCallb
 
 > **disconnectedCallback**(): `void`
 
-Defined in: [base/index.ts:88](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L88)
+Defined in: [base/index.ts:101](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L101)
 
 Called when custom element is removed from the page.
 
@@ -273,7 +274,10 @@ Called when custom element is removed from the page.
 
 > **listener**\<`T`\>(`listener`, `options?`): `void`
 
-Defined in: [base/index.ts:155](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L155)
+Defined in: [base/index.ts:171](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L171)
+
+When used with `Lifecycle`, the listeners are removed when the element is
+removed from the page, so they should be added in `mount`.
 
 ##### Type Parameters
 
@@ -307,7 +311,7 @@ Listener to attach to all of the `trigger` elements.
 
 > **listener**\<`T`\>(`type`, `listener`, `options?`): `void`
 
-Defined in: [base/index.ts:164](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L164)
+Defined in: [base/index.ts:180](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L180)
 
 ##### Type Parameters
 
@@ -380,7 +384,7 @@ be attached to elements inside.
 
 > **safeListener**\<`T`\>(`type`, `listener`, `element?`, `options?`): `void`
 
-Defined in: [base/index.ts:35](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L35)
+Defined in: [base/index.ts:38](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L38)
 
 Wrapper around `addEventListener` that ensures when the element is
 removed from the DOM, these event listeners are cleaned up.
@@ -429,7 +433,7 @@ Other options sans `signal`.
 
 > **safeListener**\<`T`\>(`type`, `listener`, `document`, `options?`): `void`
 
-Defined in: [base/index.ts:41](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L41)
+Defined in: [base/index.ts:44](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L44)
 
 Wrapper around `addEventListener` that ensures when the element is
 removed from the DOM, these event listeners are cleaned up.
@@ -478,7 +482,7 @@ Other options sans `signal`.
 
 > **safeListener**\<`T`\>(`type`, `listener`, `window`, `options?`): `void`
 
-Defined in: [base/index.ts:47](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L47)
+Defined in: [base/index.ts:50](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L50)
 
 Wrapper around `addEventListener` that ensures when the element is
 removed from the DOM, these event listeners are cleaned up.
@@ -531,7 +535,7 @@ Other options sans `signal`.
 
 > **swap**(`revert?`): `void`
 
-Defined in: [base/index.ts:234](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L234)
+Defined in: [base/index.ts:261](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L261)
 
 Finds the `HTMLElement | HTMLTemplateElement` via the `swap` selector and
 swaps `this.content()` with the content of the element found.
@@ -563,7 +567,7 @@ default: `800`
 
 > **triggers**\<`T`\>(`instance`): `NodeListOf`\<`T`\>
 
-Defined in: [base/index.ts:139](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L139)
+Defined in: [base/index.ts:152](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L152)
 
 ##### Type Parameters
 
@@ -602,7 +606,7 @@ this.querySelectorAll("[data-trigger]");
 
 > **triggers**(): `NodeListOf`\<`HTMLElement`\>
 
-Defined in: [base/index.ts:140](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L140)
+Defined in: [base/index.ts:153](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L153)
 
 ##### Returns
 

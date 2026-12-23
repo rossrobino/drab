@@ -63,5 +63,9 @@ export class Intersect extends Lifecycle(Trigger(Content())) {
 		);
 
 		for (const trigger of this.triggers()) observer.observe(trigger);
+
+		this.controller.signal.addEventListener("abort", () =>
+			observer.disconnect(),
+		);
 	}
 }

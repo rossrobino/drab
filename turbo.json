@@ -2,7 +2,7 @@
 	"$schema": "https://turbo.build/schema.json",
 	"tasks": {
 		"dev": { "cache": false, "persistent": true },
-		"check": { "dependsOn": ["^check"] },
+		"check": { "dependsOn": ["^build", "^check"] },
 		"build": { "cache": false, "dependsOn": ["^build"], "outputs": ["dist/**"] }
 	}
 }

@@ -43,6 +43,9 @@ export interface WakeLockAttributes
 export class WakeLock extends Lifecycle(Trigger(Content(Announce()))) {
 	#wakeLock: WakeLockSentinel | null = null;
 
+	/** If the UI shows that the screen is locked. */
+	#active = false;
+
 	constructor() {
 		super();
 	}
@@ -60,18 +63,36 @@ export class WakeLock extends Lifecycle(Trigger(Content(Announce()))) {
 		return this.hasAttribute("auto-lock");
 	}
 
+	/** Updates the UI, does nothing if it already shows the state. */
+	#update(active: boolean) {
+		if (this.#active === active) return;
+
+		this.#active = active;
+		this.toggleAttribute("locked", active);
+		this.announce(`screen wake lock ${active ? "activated" : "deactivated"}`);
+		this.swap(false);
+	}
+
 	/** Requests WakeLock on the current page. */
 	async request() {
 		if (this.#wakeLockSupported() && document.visibilityState === "visible") {
-			this.#wakeLock = await navigator.wakeLock.request("screen");
-			this.setAttribute("locked", "");
-			this.announce("screen wake lock activated");
-			this.swap(false);
+			const wakeLock = await navigator.wakeLock.request("screen");
 
-			this.#wakeLock.addEventListener("release", () => {
-				this.removeAttribute("locked");
-				this.announce("screen wake lock deactivated");
-				this.swap(false);
+			if (!this.isConnected) {
+				// removed while waiting
+				await wakeLock.release();
+				return;
+			}
+
+			const previous = this.#wakeLock;
+			this.#wakeLock = wakeLock;
+			this.#update(true);
+
+			wakeLock.addEventListener("release", () => {
+				// already replaced by another lock
+				if (this.#wakeLock && this.#wakeLock !== wakeLock) return;
+
+				this.#update(false);
 
 				if (!this.#autoLock) {
 					// set to null is required, used to determine if screen should be
@@ -79,13 +100,17 @@ export class WakeLock extends Lifecycle(Trigger(Content(Announce()))) {
 					this.#wakeLock = null;
 				}
 			});
+
+			await previous?.release();
 		}
 	}
 
 	/** Releases the WakeLock, sets `this.wakeLock` to null. */
 	async release() {
-		await this.#wakeLock?.release();
+		const wakeLock = this.#wakeLock;
+		// set first, another could be requested before this one is released
 		this.#wakeLock = null;
+		await wakeLock?.release();
 	}
 
 	override mount() {

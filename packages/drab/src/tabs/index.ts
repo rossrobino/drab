@@ -98,6 +98,13 @@ export class Tabs extends Lifecycle(Trigger()) {
 		const i = this.#keys.indexOf(e.key);
 		if (i === -1) return;
 
+		// leave browser shortcuts, for example `Alt+ArrowLeft` to go back
+		if (e.altKey || e.ctrlKey || e.metaKey) return;
+
+		// only navigate from a tab, not from within a panel such as an `input`
+		const { target } = e;
+		if (!Array.from(this.#tabs).some((t) => t.contains(target as Node))) return;
+
 		const previousIndex = this.#selected.index;
 		const vertical = this.#orientation === "vertical";
 
@@ -161,7 +168,7 @@ export class Tabs extends Lifecycle(Trigger()) {
 			panel.role = "tabpanel";
 			panel.setAttribute("aria-labelledby", tab.id);
 
-			tab.addEventListener(this.event, (e) => {
+			const select = (e: Event) => {
 				e.preventDefault();
 
 				// keep in sync for keyboard navigation
@@ -180,6 +187,10 @@ export class Tabs extends Lifecycle(Trigger()) {
 						p.hidden = true;
 					}
 				}
+			};
+
+			tab.addEventListener(this.event, select, {
+				signal: this.controller.signal,
 			});
 
 			index++;

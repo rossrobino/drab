@@ -12,7 +12,6 @@
 		"web components",
 		"custom elements",
 		"contextmenu",
-		"dialog",
 		"editor",
 		"fullscreen",
 		"intersect",
@@ -53,14 +52,6 @@
 			"types": "./dist/base/index.d.ts",
 			"default": "./dist/base/index.js"
 		},
-		"./breakpoint": {
-			"types": "./dist/breakpoint/index.d.ts",
-			"default": "./dist/breakpoint/index.js"
-		},
-		"./breakpoint/define": {
-			"types": "./dist/breakpoint/define.d.ts",
-			"default": "./dist/breakpoint/define.js"
-		},
 		"./contextmenu": {
 			"types": "./dist/contextmenu/index.d.ts",
 			"default": "./dist/contextmenu/index.js"
@@ -68,14 +59,6 @@
 		"./contextmenu/define": {
 			"types": "./dist/contextmenu/define.d.ts",
 			"default": "./dist/contextmenu/define.js"
-		},
-		"./dialog": {
-			"types": "./dist/dialog/index.d.ts",
-			"default": "./dist/dialog/index.js"
-		},
-		"./dialog/define": {
-			"types": "./dist/dialog/define.d.ts",
-			"default": "./dist/dialog/define.js"
 		},
 		"./editor": {
 			"types": "./dist/editor/index.d.ts",

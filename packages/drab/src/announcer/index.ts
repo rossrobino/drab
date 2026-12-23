@@ -49,7 +49,7 @@ export class Announcer extends HTMLElement {
 		this.style.padding = "0";
 		this.style.margin = "-1px";
 		this.style.overflow = "hidden";
-		this.style.clipPath = "rect(0, 0, 0, 0)";
+		this.style.clipPath = "inset(50%)";
 		this.style.whiteSpace = "nowrap";
 		this.style.borderWidth = "0";
 

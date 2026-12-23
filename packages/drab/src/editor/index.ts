@@ -87,12 +87,6 @@ export class Editor extends Lifecycle(Trigger(Content())) {
 
 	constructor() {
 		super();
-
-		// add any `type: "wrap"` values from `contentElements` to `keyPairs`
-		for (const element of this.#contentElements) {
-			if (element.type === "wrap")
-				this.#keyPairs[element.value] = element.value;
-		}
 	}
 
 	/** The `content`, expects an `HTMLTextAreaElement`. */
@@ -301,142 +295,163 @@ export class Editor extends Lifecycle(Trigger(Content())) {
 	}
 
 	override mount() {
-		this.#textArea.addEventListener("keydown", (e) => {
-			const nextChar = this.#text[this.#selEnd] ?? "";
-			const notHighlighted = this.#selStart === this.#selEnd;
+		const { signal } = this.controller;
 
-			if (this.#resetKeys.has(e.key)) {
-				this.#openChars = [];
-			} else if (e.key === "Backspace") {
-				const prevChar = this.#text[this.#selStart - 1];
+		// add any `type: "wrap"` values from `contentElements` to `keyPairs`
+		for (const element of this.#contentElements) {
+			if (element.type === "wrap")
+				this.#keyPairs[element.value] = element.value;
+		}
 
-				if (
-					prevChar &&
-					prevChar in this.#keyPairs &&
-					nextChar === this.#keyPairs[prevChar]
-				) {
-					// remove both characters if the next one is the match of the prev
-					e.preventDefault();
+		this.#textArea.addEventListener(
+			"keydown",
+			(e) => {
+				const nextChar = this.#text[this.#selEnd] ?? "";
+				const notHighlighted = this.#selStart === this.#selEnd;
 
-					const start = this.#selStart - 1;
-					const end = this.#selEnd - 1;
+				if (this.#resetKeys.has(e.key)) {
+					this.#openChars = [];
+				} else if (e.key === "Backspace") {
+					const prevChar = this.#text[this.#selStart - 1];
 
-					this.#removeStr(start);
-					this.#removeStr(end);
-					this.#setSelection(start, end);
+					if (
+						prevChar &&
+						prevChar in this.#keyPairs &&
+						nextChar === this.#keyPairs[prevChar]
+					) {
+						// remove both characters if the next one is the match of the prev
+						e.preventDefault();
 
-					this.#openChars.pop();
-				} else if (prevChar === "\n" && this.#selStart === this.#selEnd) {
-					e.preventDefault();
+						const start = this.#selStart - 1;
+						const end = this.#selEnd - 1;
 
-					const newPos = this.#selStart - 1;
+						this.#removeStr(start);
+						this.#removeStr(end);
+						this.#setSelection(start, end);
 
-					this.#correctFollowing(true);
-					this.#removeStr(newPos);
-					this.#setSelection(newPos, newPos);
-				}
-			} else if (e.key === "Tab") {
-				const blocks = this.#text.split("```");
-				let totalChars = 0;
+						this.#openChars.pop();
+					} else if (prevChar === "\n" && this.#selStart === this.#selEnd) {
+						e.preventDefault();
 
-				for (const [i, block] of blocks.entries()) {
-					totalChars += block.length + 3;
-					if (totalChars > this.#selStart) {
-						if (i % 2) {
-							// caret is inside of a codeblock
-							e.preventDefault();
+						const newPos = this.#selStart - 1;
 
-							if (e.shiftKey) {
-								const { line, columnNumber } = this.#lineMeta();
-
-								if (line.startsWith("\t")) {
-									// dedent
-									const start = this.#selStart;
-									this.#removeStr(start - columnNumber);
-									this.#setSelection(start - 1);
-								}
-							} else {
-								// indent
-								this.#addContent({ type: "inline", value: "\t" });
-							}
-						}
-
-						break;
-					}
-				}
-			} else if (e.key === "Enter" && notHighlighted) {
-				// autocomplete start of next line if block or number
-				const { line, columnNumber } = this.#lineMeta();
-
-				let repeat = this.#startsWithBlock(line);
-				if (!repeat) {
-					const num = this.#startsWithNumberAndPeriod(line);
-					if (num) repeat = `${num + 1}. `;
-				}
-
-				if (repeat) {
-					e.preventDefault();
-
-					if (repeat.length < columnNumber) {
-						// repeat same on next line
-						this.#addContent({ type: "inline", value: "\n" + repeat });
-						this.#correctFollowing();
-					} else {
-						// remove repeat from current line
-						const end = this.#selEnd;
-						const newPos = end - repeat.length;
-
-						this.#removeStr(newPos, end);
-						this.#setSelection(newPos);
-					}
-				}
-			} else if ((e.ctrlKey || e.metaKey) && e.key) {
-				if (notHighlighted && (e.key === "c" || e.key === "x")) {
-					// copy or cut entire line
-					e.preventDefault();
-					const { line, lines, lineNumber, columnNumber } = this.#lineMeta();
-					navigator.clipboard.writeText(line);
-
-					if (e.key === "x") {
-						const newPos = this.#selStart - columnNumber;
-						lines.splice(lineNumber, 1);
-						this.#text = lines.join("\n");
+						this.#correctFollowing(true);
+						this.#removeStr(newPos);
 						this.#setSelection(newPos, newPos);
 					}
-				}
+				} else if (e.key === "Tab") {
+					const blocks = this.#text.split("```");
+					let totalChars = 0;
 
-				const shortcut = this.#contentElements.find((el) => el.key === e.key);
-				if (shortcut) this.#addContent(shortcut);
-			} else if (
-				this.#openChars.length &&
-				notHighlighted &&
-				(nextChar === e.key || e.key === "ArrowRight") &&
-				Object.values(this.#keyPairs).includes(nextChar)
-			) {
-				// type over the next character instead of inserting
-				e.preventDefault();
-				this.#setSelection(this.#selStart + 1, this.#selEnd + 1);
-				this.#openChars.pop();
-			} else if (e.key in this.#keyPairs) {
-				e.preventDefault();
-				this.#addContent({ type: "wrap", value: e.key });
-			}
-		});
+					for (const [i, block] of blocks.entries()) {
+						totalChars += block.length + 3;
+						if (totalChars > this.#selStart) {
+							if (i % 2) {
+								// caret is inside of a codeblock
+								e.preventDefault();
+
+								if (e.shiftKey) {
+									const { line, columnNumber } = this.#lineMeta();
+
+									if (line.startsWith("\t")) {
+										// dedent
+										const start = this.#selStart;
+										this.#removeStr(start - columnNumber);
+										this.#setSelection(start - 1);
+									}
+								} else {
+									// indent
+									this.#addContent({ type: "inline", value: "\t" });
+								}
+							}
+
+							break;
+						}
+					}
+				} else if (e.key === "Enter" && notHighlighted) {
+					// autocomplete start of next line if block or number
+					const { line, columnNumber } = this.#lineMeta();
+
+					let repeat = this.#startsWithBlock(line);
+					if (!repeat) {
+						const num = this.#startsWithNumberAndPeriod(line);
+						if (num) repeat = `${num + 1}. `;
+					}
+
+					if (repeat) {
+						e.preventDefault();
+
+						if (repeat.length < columnNumber) {
+							// repeat same on next line
+							this.#addContent({ type: "inline", value: "\n" + repeat });
+							this.#correctFollowing();
+						} else {
+							// remove repeat from current line
+							const end = this.#selEnd;
+							const newPos = end - repeat.length;
+
+							this.#removeStr(newPos, end);
+							this.#setSelection(newPos);
+						}
+					}
+				} else if ((e.ctrlKey || e.metaKey) && e.key) {
+					if (notHighlighted && (e.key === "c" || e.key === "x")) {
+						// copy or cut entire line
+						e.preventDefault();
+						const { line, lines, lineNumber, columnNumber } = this.#lineMeta();
+						navigator.clipboard.writeText(line);
+
+						if (e.key === "x") {
+							const newPos = this.#selStart - columnNumber;
+							lines.splice(lineNumber, 1);
+							this.#text = lines.join("\n");
+							this.#setSelection(newPos, newPos);
+						}
+					}
+
+					const shortcut = this.#contentElements.find((el) => el.key === e.key);
+					if (shortcut) {
+						e.preventDefault();
+						this.#addContent(shortcut);
+					}
+				} else if (
+					this.#openChars.length &&
+					notHighlighted &&
+					(nextChar === e.key || e.key === "ArrowRight") &&
+					Object.values(this.#keyPairs).includes(nextChar)
+				) {
+					// type over the next character instead of inserting
+					e.preventDefault();
+					this.#setSelection(this.#selStart + 1, this.#selEnd + 1);
+					this.#openChars.pop();
+				} else if (e.key in this.#keyPairs) {
+					e.preventDefault();
+					this.#addContent({ type: "wrap", value: e.key });
+				}
+			},
+			{ signal },
+		);
 
 		// trims the selection if there is an extra space around it
-		this.#textArea.addEventListener("dblclick", () => {
-			if (this.#selStart !== this.#selEnd) {
-				if (this.#text[this.#selStart] === " ") {
-					this.#setSelection(this.#selStart + 1, this.#selEnd);
+		this.#textArea.addEventListener(
+			"dblclick",
+			() => {
+				if (this.#selStart !== this.#selEnd) {
+					if (this.#text[this.#selStart] === " ") {
+						this.#setSelection(this.#selStart + 1, this.#selEnd);
+					}
+					if (this.#text[this.#selEnd - 1] === " ") {
+						this.#setSelection(this.#selStart, this.#selEnd - 1);
+					}
 				}
-				if (this.#text[this.#selEnd - 1] === " ") {
-					this.#setSelection(this.#selStart, this.#selEnd - 1);
-				}
-			}
-		});
+			},
+			{ signal },
+		);
 
 		// reset #openChars on click since the cursor has changed position
-		this.#textArea.addEventListener("click", () => (this.#openChars = []));
+		this.#textArea.addEventListener("click", () => (this.#openChars = []), {
+			signal,
+		});
 
 		this.listener((e) =>
 			this.#addContent(

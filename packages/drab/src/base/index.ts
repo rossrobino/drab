@@ -16,7 +16,10 @@ export const Lifecycle = <T extends Constructor<HTMLElement>>(
 	Super = HTMLElement as T,
 ) =>
 	class Lifecycle extends Super {
-		/** To clean up event listeners added to `document` when the element is removed. */
+		/**
+		 * To clean up event listeners when the element is removed. Replaced with a
+		 * new controller if the element is added to the page again.
+		 */
 		controller = new AbortController();
 
 		constructor(...args: any[]) {
@@ -76,7 +79,17 @@ export const Lifecycle = <T extends Constructor<HTMLElement>>(
 
 		/** Called when custom element is added to the page. */
 		connectedCallback() {
-			queueMicrotask(() => this.mount());
+			// already aborted if the element has been moved or added back
+			if (this.controller.signal.aborted) {
+				this.controller = new AbortController();
+			}
+
+			const { signal } = this.controller;
+
+			queueMicrotask(() => {
+				// skip if the element was removed in the meantime
+				if (!signal.aborted) this.mount();
+			});
 		}
 
 		/**
@@ -149,6 +162,9 @@ export const Trigger = <T extends Constructor<HTMLElement>>(
 		}
 
 		/**
+		 * When used with `Lifecycle`, the listeners are removed when the element is
+		 * removed from the page, so they should be added in `mount`.
+		 *
 		 * @param listener Listener to attach to all of the `trigger` elements.
 		 * @param options
 		 */
@@ -185,6 +201,17 @@ export const Trigger = <T extends Constructor<HTMLElement>>(
 				type = listenerOrType;
 				listener = listenerOrOptions as Listener<T>;
 				options = optionsMaybe;
+			}
+
+			const signals: AbortSignal[] = [];
+			if (options?.signal) signals.push(options.signal);
+			if ("controller" in this && this.controller instanceof AbortController) {
+				// from `Lifecycle`
+				signals.push(this.controller.signal);
+			}
+
+			if (signals.length) {
+				options = { ...options, signal: AbortSignal.any(signals) };
 			}
 
 			for (const trigger of this.triggers()) {

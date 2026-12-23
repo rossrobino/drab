@@ -68,6 +68,7 @@ export class TableSort extends Lifecycle(Trigger(Content(Announce()))) {
 
 	override mount() {
 		const tbody = this.content(HTMLTableSectionElement);
+		const { signal } = this.controller;
 
 		for (const trigger of this.#th) {
 			trigger.tabIndex = 0;
@@ -85,15 +86,19 @@ export class TableSort extends Lifecycle(Trigger(Content(Announce()))) {
 				);
 			};
 
-			trigger.addEventListener(this.event, listener);
+			trigger.addEventListener(this.event, listener, { signal });
 
 			if (this.event === "click") {
-				trigger.addEventListener("keydown", (e) => {
-					if (e.key === "Enter" || e.key === " ") {
-						e.preventDefault();
-						listener();
-					}
-				});
+				trigger.addEventListener(
+					"keydown",
+					(e) => {
+						if (e.key === "Enter" || e.key === " ") {
+							e.preventDefault();
+							listener();
+						}
+					},
+					{ signal },
+				);
 			}
 		}
 	}

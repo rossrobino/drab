@@ -137,6 +137,8 @@ export class Prefetch extends Lifecycle(Trigger()) {
 		const anchors = this.triggers(HTMLAnchorElement);
 		const strategy = this.getAttribute("strategy");
 
+		const { signal } = this.controller;
+
 		let prefetchTimer: number;
 
 		const listener =
@@ -155,7 +157,7 @@ export class Prefetch extends Lifecycle(Trigger()) {
 			if (strategy === "load") {
 				this.prefetch({ url: anchor.href, prerender });
 			} else if (strategy === "visible") {
-				new IntersectionObserver((entries) => {
+				const observer = new IntersectionObserver((entries) => {
 					for (const entry of entries) {
 						if (entry.isIntersecting) {
 							this.prefetch({
@@ -164,16 +166,22 @@ export class Prefetch extends Lifecycle(Trigger()) {
 							});
 						}
 					}
-				}).observe(anchor);
+				});
+
+				observer.observe(anchor);
+				signal.addEventListener("abort", () => observer.disconnect());
 			} else {
 				// "hover" - default
-				anchor.addEventListener("mouseover", listener());
-				anchor.addEventListener("mouseout", reset);
-				anchor.addEventListener("focus", listener());
-				anchor.addEventListener("focusout", reset);
+				anchor.addEventListener("mouseover", listener(), { signal });
+				anchor.addEventListener("mouseout", reset, { signal });
+				anchor.addEventListener("focus", listener(), { signal });
+				anchor.addEventListener("focusout", reset, { signal });
 				// immediately append on touchstart, no delay
 				// passive: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#using_passive_listeners
-				anchor.addEventListener("touchstart", listener(0), { passive: true });
+				anchor.addEventListener("touchstart", listener(0), {
+					passive: true,
+					signal,
+				});
 			}
 		}
 	}
