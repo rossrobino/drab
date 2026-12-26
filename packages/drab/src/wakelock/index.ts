@@ -35,13 +35,28 @@ export interface WakeLockAttributes
  * `auto-lock` attribute to automatically request the WakeLock when the user views
  * the tab again.
  *
+ * The browser can also refuse a request, for example in low power mode, or in Safari
+ * before the user has interacted with the page. With `auto-lock`, it is requested again
+ * the next time the user clicks, taps, or presses a key.
+ *
  * `locked`
  *
  * WakeLock can be toggled with a `trigger`, or will be requested if the element has
- * a `locked` attribute when connected.
+ * a `locked` attribute when connected. The attribute is then updated to match the
+ * current state, it is removed if the request is refused.
  */
 export class WakeLock extends Lifecycle(Trigger(Content(Announce()))) {
+	/** The current lock, `null` if the screen is not locked. */
 	#wakeLock: WakeLockSentinel | null = null;
+
+	/** The request in progress, `null` if there is none or it has been canceled. */
+	#pending: Promise<WakeLockSentinel> | null = null;
+
+	/**
+	 * If the screen should be locked, even if it currently is not. For example, when
+	 * the tab is not visible, or the request was refused.
+	 */
+	#wanted = false;
 
 	/** If the UI shows that the screen is locked. */
 	#active = false;
@@ -63,68 +78,116 @@ export class WakeLock extends Lifecycle(Trigger(Content(Announce()))) {
 		return this.hasAttribute("auto-lock");
 	}
 
-	/** Updates the UI, does nothing if it already shows the state. */
+	/** Updates the `locked` attribute, and the UI if it does not show the state. */
 	#update(active: boolean) {
+		// could be set in the HTML without being locked
+		this.toggleAttribute("locked", active);
+
 		if (this.#active === active) return;
 
 		this.#active = active;
-		this.toggleAttribute("locked", active);
 		this.announce(`screen wake lock ${active ? "activated" : "deactivated"}`);
 		this.swap(false);
 	}
 
-	/** Requests WakeLock on the current page. */
+	/**
+	 * Requests WakeLock on the current page.
+	 *
+	 * @returns A promise that rejects if the browser refuses the request.
+	 */
 	async request() {
-		if (this.#wakeLockSupported() && document.visibilityState === "visible") {
-			const wakeLock = await navigator.wakeLock.request("screen");
+		if (this.#wakeLock) return;
 
-			if (!this.isConnected) {
-				// removed while waiting
-				await wakeLock.release();
-				return;
+		if (!this.#wakeLockSupported() || document.visibilityState !== "visible") {
+			this.#update(false);
+			return;
+		}
+
+		// share the request in progress so there is only ever one lock
+		const pending = (this.#pending ??= navigator.wakeLock.request("screen"));
+
+		let wakeLock: WakeLockSentinel;
+
+		try {
+			wakeLock = await pending;
+		} catch (e) {
+			if (this.#pending === pending) {
+				this.#pending = null;
+				this.#update(false);
 			}
 
-			const previous = this.#wakeLock;
-			this.#wakeLock = wakeLock;
-			this.#update(true);
+			throw e;
+		}
 
-			wakeLock.addEventListener("release", () => {
-				// already replaced by another lock
-				if (this.#wakeLock && this.#wakeLock !== wakeLock) return;
-
-				this.#update(false);
-
-				if (!this.#autoLock) {
-					// set to null is required, used to determine if screen should be
-					// locked again, see visibilitychange listener
-					this.#wakeLock = null;
-				}
-			});
-
-			await previous?.release();
+		if (this.#pending === pending) {
+			this.#pending = null;
+			this.#lock(wakeLock);
+		} else if (this.#wakeLock !== wakeLock) {
+			// released or removed while waiting
+			await wakeLock.release();
 		}
 	}
 
-	/** Releases the WakeLock, sets `this.wakeLock` to null. */
-	async release() {
+	/** Requests WakeLock without a caller to handle the browser refusing it. */
+	async #requestOrIgnore() {
+		try {
+			await this.request();
+		} catch (e) {
+			if (!(e instanceof DOMException) || e.name !== "NotAllowedError") throw e;
+		}
+	}
+
+	#lock(wakeLock: WakeLockSentinel) {
+		this.#wakeLock = wakeLock;
+		this.#wanted = true;
+
+		// also released by the browser, for example when the tab is not visible
+		wakeLock.addEventListener("release", () => {
+			if (this.#wakeLock === wakeLock) this.#wakeLock = null;
+
+			// already replaced, or about to be
+			if (this.#wakeLock || this.#pending) return;
+
+			if (!this.#autoLock || !this.isConnected) this.#wanted = false;
+
+			this.#update(false);
+		});
+
+		this.#update(true);
+	}
+
+	/** Releases the current lock, and cancels the request in progress. */
+	async #unlock() {
 		const wakeLock = this.#wakeLock;
+
 		// set first, another could be requested before this one is released
 		this.#wakeLock = null;
+		this.#pending = null;
+
+		// otherwise updated by the `release` event
+		if (!wakeLock) this.#update(false);
+
 		await wakeLock?.release();
 	}
 
+	/** Releases the WakeLock, it is not requested again by `auto-lock`. */
+	async release() {
+		this.#wanted = false;
+		await this.#unlock();
+	}
+
 	override mount() {
-		// lock on mount if the `locked` attribute is present
-		if (this.hasAttribute("locked")) {
-			this.request();
-		}
+		if (this.hasAttribute("locked")) this.#wanted = true;
+
+		// lock on mount if `locked`, or if moved before it could be locked
+		if (this.#wanted) this.#requestOrIgnore();
 
 		this.listener(() => {
 			// toggle
 			if (this.#wakeLock) {
 				this.release();
 			} else {
-				this.request();
+				this.#requestOrIgnore();
 			}
 		});
 
@@ -136,20 +199,38 @@ export class WakeLock extends Lifecycle(Trigger(Content(Announce()))) {
 		}
 
 		if (this.#autoLock) {
-			this.safeListener(
-				"visibilitychange",
-				() => {
-					// When the tab is not visible, the wakeLock is automatically released.
-					// This requests it back if it exists, if it is `null`, that
-					// means it was removed. In which case, it shouldn't be requested again.
-					if (this.#wakeLock) this.request();
-				},
-				document,
-			);
+			const restore = () => {
+				if (this.#wanted) this.#requestOrIgnore();
+			};
+
+			// The wakeLock is automatically released when the tab is not visible, and
+			// can't be requested until it is, if the page was loaded in the background.
+			this.safeListener("visibilitychange", restore, document);
+
+			// The browser could have refused the last request. For example, Safari does
+			// until the user has interacted with the page.
+			const interact = (e: Event) => {
+				// a `trigger` has its own listener, locking here first would make it unlock
+				const path = e.composedPath();
+				for (const trigger of this.triggers()) {
+					if (path.includes(trigger)) return;
+				}
+
+				restore();
+			};
+
+			for (const type of ["click", "touchend", "keydown"] as const) {
+				// `capture` in case the event is stopped
+				this.safeListener(type, interact, document, {
+					capture: true,
+					passive: true,
+				});
+			}
 		}
 	}
 
 	override destroy() {
-		this.release();
+		// not `release`, to lock again on `mount` if the element is being moved
+		this.#unlock();
 	}
 }

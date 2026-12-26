@@ -1,4 +1,4 @@
-Defined in: [wakelock/index.ts:43](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L43)
+Defined in: [wakelock/index.ts:48](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L48)
 
 `WakeLock` uses the
 [WakeLock API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API)
@@ -18,10 +18,15 @@ By default, the WakeLock will be released when the tab is not active. Use the
 `auto-lock` attribute to automatically request the WakeLock when the user views
 the tab again.
 
+The browser can also refuse a request, for example in low power mode, or in Safari
+before the user has interacted with the page. With `auto-lock`, it is requested again
+the next time the user clicks, taps, or presses a key.
+
 `locked`
 
 WakeLock can be toggled with a `trigger`, or will be requested if the element has
-a `locked` attribute when connected.
+a `locked` attribute when connected. The attribute is then updated to match the
+current state, it is removed if the request is refused.
 
 ## Constructors
 
@@ -31,7 +36,7 @@ a `locked` attribute when connected.
 
 > **new WakeLock**(): `WakeLock`
 
-Defined in: [wakelock/index.ts:49](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L49)
+Defined in: [wakelock/index.ts:64](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L64)
 
 #### Returns
 
@@ -243,7 +248,7 @@ this.querySelector("[data-content]");
 
 > **destroy**(): `void`
 
-Defined in: [wakelock/index.ts:152](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L152)
+Defined in: [wakelock/index.ts:232](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L232)
 
 Passed into `disconnectedCallback`, since `Base` needs to run `disconnectedCallback` as well. It is overridden in each element that needs to run `disconnectedCallback`.
 
@@ -366,7 +371,7 @@ Listener to attach to all of the `trigger` elements.
 
 > **mount**(): `void`
 
-Defined in: [wakelock/index.ts:116](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L116)
+Defined in: [wakelock/index.ts:179](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L179)
 
 Passed into `queueMicrotask` in `connectedCallback`.
 It is overridden in each component that needs to run `connectedCallback`.
@@ -393,9 +398,9 @@ be attached to elements inside.
 
 > **release**(): `Promise`\<`void`\>
 
-Defined in: [wakelock/index.ts:109](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L109)
+Defined in: [wakelock/index.ts:174](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L174)
 
-Releases the WakeLock, sets `this.wakeLock` to null.
+Releases the WakeLock, it is not requested again by `auto-lock`.
 
 #### Returns
 
@@ -409,13 +414,15 @@ Releases the WakeLock, sets `this.wakeLock` to null.
 
 > **request**(): `Promise`\<`void`\>
 
-Defined in: [wakelock/index.ts:77](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L77)
+Defined in: [wakelock/index.ts:98](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L98)
 
 Requests WakeLock on the current page.
 
 #### Returns
 
 `Promise`\<`void`\>
+
+A promise that rejects if the browser refuses the request.
 
 ---
 
