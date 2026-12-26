@@ -55,7 +55,7 @@ new controller if the element is added to the page again.
 
 > `static` **announcer**: [`Announcer`](/elements/announcer/)
 
-Defined in: [base/index.ts:403](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L403)
+Defined in: [base/index.ts:409](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L409)
 
 A single `Announcer` element to share between all drab elements to announce
 interactive changes.
@@ -119,7 +119,7 @@ keyof `HTMLElementEventMap`
 
 > **announce**(`message`): `void`
 
-Defined in: [base/index.ts:394](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L394)
+Defined in: [base/index.ts:400](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L400)
 
 #### Parameters
 
@@ -167,7 +167,7 @@ Called when custom element is added to the page.
 
 > **content**\<`T`\>(`instance`): `T`
 
-Defined in: [base/index.ts:306](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L306)
+Defined in: [base/index.ts:312](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L312)
 
 ##### Type Parameters
 
@@ -206,7 +206,7 @@ this.querySelector("[data-content]");
 
 > **content**(): `HTMLElement`
 
-Defined in: [base/index.ts:313](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L313)
+Defined in: [base/index.ts:319](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L319)
 
 ##### Returns
 
@@ -535,7 +535,7 @@ Other options sans `signal`.
 
 > **swap**(`revert?`): `void`
 
-Defined in: [base/index.ts:322](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L322)
+Defined in: [base/index.ts:328](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L328)
 
 Finds the `HTMLElement | HTMLTemplateElement` via the `swap` selector and
 swaps `this.content()` with the content of the element found.

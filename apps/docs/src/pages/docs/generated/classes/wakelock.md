@@ -1,4 +1,4 @@
-Defined in: [wakelock/index.ts:48](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L48)
+Defined in: [wakelock/index.ts:56](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L56)
 
 `WakeLock` uses the
 [WakeLock API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API)
@@ -36,7 +36,7 @@ current state, it is removed if the request is refused.
 
 > **new WakeLock**(): `WakeLock`
 
-Defined in: [wakelock/index.ts:64](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L64)
+Defined in: [wakelock/index.ts:72](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L72)
 
 #### Returns
 
@@ -71,7 +71,7 @@ new controller if the element is added to the page again.
 
 > `static` **announcer**: [`Announcer`](/elements/announcer/)
 
-Defined in: [base/index.ts:403](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L403)
+Defined in: [base/index.ts:409](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L409)
 
 A single `Announcer` element to share between all drab elements to announce
 interactive changes.
@@ -135,7 +135,7 @@ keyof `HTMLElementEventMap`
 
 > **announce**(`message`): `void`
 
-Defined in: [base/index.ts:394](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L394)
+Defined in: [base/index.ts:400](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L400)
 
 #### Parameters
 
@@ -183,7 +183,7 @@ Called when custom element is added to the page.
 
 > **content**\<`T`\>(`instance`): `T`
 
-Defined in: [base/index.ts:306](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L306)
+Defined in: [base/index.ts:312](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L312)
 
 ##### Type Parameters
 
@@ -222,7 +222,7 @@ this.querySelector("[data-content]");
 
 > **content**(): `HTMLElement`
 
-Defined in: [base/index.ts:313](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L313)
+Defined in: [base/index.ts:319](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L319)
 
 ##### Returns
 
@@ -248,7 +248,7 @@ this.querySelector("[data-content]");
 
 > **destroy**(): `void`
 
-Defined in: [wakelock/index.ts:232](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L232)
+Defined in: [wakelock/index.ts:240](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L240)
 
 Passed into `disconnectedCallback`, since `Base` needs to run `disconnectedCallback` as well. It is overridden in each element that needs to run `disconnectedCallback`.
 
@@ -371,7 +371,7 @@ Listener to attach to all of the `trigger` elements.
 
 > **mount**(): `void`
 
-Defined in: [wakelock/index.ts:179](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L179)
+Defined in: [wakelock/index.ts:187](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L187)
 
 Passed into `queueMicrotask` in `connectedCallback`.
 It is overridden in each component that needs to run `connectedCallback`.
@@ -398,7 +398,7 @@ be attached to elements inside.
 
 > **release**(): `Promise`\<`void`\>
 
-Defined in: [wakelock/index.ts:174](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L174)
+Defined in: [wakelock/index.ts:182](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L182)
 
 Releases the WakeLock, it is not requested again by `auto-lock`.
 
@@ -414,7 +414,7 @@ Releases the WakeLock, it is not requested again by `auto-lock`.
 
 > **request**(): `Promise`\<`void`\>
 
-Defined in: [wakelock/index.ts:98](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L98)
+Defined in: [wakelock/index.ts:106](https://github.com/rossrobino/drab/blob/main/packages/drab/src/wakelock/index.ts#L106)
 
 Requests WakeLock on the current page.
 
@@ -585,7 +585,7 @@ Other options sans `signal`.
 
 > **swap**(`revert?`): `void`
 
-Defined in: [base/index.ts:322](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L322)
+Defined in: [base/index.ts:328](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L328)
 
 Finds the `HTMLElement | HTMLTemplateElement` via the `swap` selector and
 swaps `this.content()` with the content of the element found.

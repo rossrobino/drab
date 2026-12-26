@@ -16,6 +16,14 @@ export interface WakeLockAttributes
 	locked?: boolean;
 }
 
+/** Names of the errors when the browser does not grant a request. */
+const refusals = new Set([
+	"NotAllowedError",
+	// the page was hidden or left during the request
+	"AbortError",
+	"InvalidStateError",
+]);
+
 /**
  * `WakeLock` uses the
  * [WakeLock API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API)
@@ -133,7 +141,7 @@ export class WakeLock extends Lifecycle(Trigger(Content(Announce()))) {
 		try {
 			await this.request();
 		} catch (e) {
-			if (!(e instanceof DOMException) || e.name !== "NotAllowedError") throw e;
+			if (!(e instanceof DOMException && refusals.has(e.name))) throw e;
 		}
 	}
 

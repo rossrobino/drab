@@ -285,8 +285,14 @@ export const Trigger = <T extends Constructor<HTMLElement>>(
 				signals.push(this.controller.signal);
 			}
 
-			if (signals.length) {
-				options = { ...options, signal: AbortSignal.any(signals) };
+			const [signal] = signals;
+
+			if (signal) {
+				options = {
+					...options,
+					// only use `any` if required, older browsers do not support it
+					signal: signals.length > 1 ? AbortSignal.any(signals) : signal,
+				};
 			}
 
 			for (const trigger of this.triggers()) {

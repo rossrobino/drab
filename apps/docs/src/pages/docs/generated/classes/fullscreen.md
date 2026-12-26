@@ -116,7 +116,7 @@ Called when custom element is added to the page.
 
 > **content**\<`T`\>(`instance`): `T`
 
-Defined in: [base/index.ts:306](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L306)
+Defined in: [base/index.ts:312](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L312)
 
 ##### Type Parameters
 
@@ -155,7 +155,7 @@ this.querySelector("[data-content]");
 
 > **content**(): `HTMLElement`
 
-Defined in: [base/index.ts:313](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L313)
+Defined in: [base/index.ts:319](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L319)
 
 ##### Returns
 
@@ -484,7 +484,7 @@ Other options sans `signal`.
 
 > **swap**(`revert?`): `void`
 
-Defined in: [base/index.ts:322](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L322)
+Defined in: [base/index.ts:328](https://github.com/rossrobino/drab/blob/main/packages/drab/src/base/index.ts#L328)
 
 Finds the `HTMLElement | HTMLTemplateElement` via the `swap` selector and
 swaps `this.content()` with the content of the element found.
